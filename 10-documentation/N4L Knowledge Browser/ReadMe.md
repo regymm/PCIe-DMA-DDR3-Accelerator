@@ -98,7 +98,7 @@ This toolbox allows the user to search among 7 different search filters. If one 
 
 <img width="1600" height="281" alt="image" src="https://github.com/user-attachments/assets/91c48e4b-8823-4f3a-9673-e6f608e4a72a" />
 
-- Node entry: This one is used when the user is concerned about a certain node in general and wants to retrieves its relations whether when it comes as a source or destination.
+- Node entry: This one is used when the user is concerned about a certain node in general and wants to retrieve its relations whether when it comes as a source or a destination.
 
 As mentioned before, when any entry is left without modification, this category is not filtered in the search. The Search toolbox controls simultaneously the Graph view and the Notes View.  
 
