@@ -85,3 +85,63 @@ cd pcie_7x/pcie_7x_uart && make && sudo insmod pcie_7x_uart.ko
 picocom -b 115200 /dev/ttyS1
 
 :: ZTAChip Testing ::
+
+This section discusses the testing procedures of Tentalab through the deployment of the ZTAChip accelerator along with the PCIe component.
+
+Intially,one should know that the ZTAChip is not a standalone project. It is an accelerating chip for AI and DSP applications that are run counting on the RISC-V ISA-based orchestration. However, it is more generic than typical accelerators counting on the DSA it has allowing for hosting different applications on it.
+
+One can then conclude that the ZTAChip is a hardware design with capability of doing AI and and DSP related processing faster than the standalone RISC-V. This is what we call acceleration.
+
+ZTAChip (enables) AI acceleration.
+   "    (enables) DSP acceleration.
+   "    (enables) tensor processing acceleration.
+   "    (contain) dedicated programmable tensor processing cores.
+
+DSP (sfor) Digital Signal Processing.
+ "  (e.g.) edge detection.
+
+DSA (sfor) Domain-Specific Architecture.
+ "  (used-by) ZTAChip.
+
+An important concept has to be explained as well is Hardware/Software Co-design. It is where both hardware and software are working together in the same system targetting the completion of a certain processing. It is now clear that the ZTAChip is the hardware part while the RISC-V is representing the software part. It is worth mentioning that the ZTAChip itself involves tensor cores in its architecture that need to be programmed as well.
+
+ZTAChip Project (bs-on) Hardware/Software Co-design.
+      "         (contain) Hardware Part (repr-by) ZTAChip.
+      "         (contain) Software Part (repr-by) RISC-V.
+      "         (uses) RISC-V for orchestration.
+
+The ZTAChip hardware block is embedded in an FPGA-hosted SoC that contains both the ZTAChip and the RISC-V.
+
+For OpenXC7 compatibility, Xilinx primitives in the SoC were replaced by open-source ones that were verified against the Xilinx designs output. Additionally, the clocking wizard was replaced by MMCM instance to avoid using proprietary blocks. Moreover, the MIG memory controller was replaced by UberDDR3 memory controller configured on using 1 lane of the memory.
+
+OpenXC7 (has no) proprietary Xilinx primitives.
+
+MIG controller (repl-by) UberDDR3.
+
+Clocking wizard (repl-by) MMCM.
+
+proprietary Xilinx primitives (repl-by) Open-source primitives (testby) SystemVerilog testbenches (contain) original primitives.
+
+The software program is loaded to the RISC-V via JTAG interface using GDB Debugger and OpenOCD.
+
+Software Program loading (uses) JTAG.
+            "            (uses) OpenOCD.
+            "            (uses) GDB Debugger.
+
+The build procedures for the software programming of the ZTAChip are to be discussed. It mentions both infomation coming from the original project repository and a demo for a computer vision program.
+
+The ZTAChip documentation uploaded on "https://ztachip.github.io/GettingStarted.html#1-software-build-procedure" has the essential requirements for building the toolchain and getting the environment ready for proper compilation.
+
+ZTAChip documentation (contain) procedures for building the toolchain.
+         "            (contain) procedures for compiling and building demo and custom softwares.
+
+At regymm repository, "https://github.com/regymm/PCIe-DMA-DDR3-Accelerator/tree/main/4-ZTAChip%20Porting/software%20files", there are 2 scripts uploaded openocd_launch.sh and program1_run.sh besides the compiled program for a computer vision demo that was provided originally in the main ZTAChip repository.
+
+openocd_launch&period;sh (repr) creating an OpenOCD terminal for listening on the JTAG port connected to the PC.
+
+program1_run&period;sh (repr) opening GDB debugger terminal for uploading the compiled software.
+
+program1&period;txt (repr) loading and running the program GDB commands.
+
+
+
