@@ -1,0 +1,87 @@
+- Kintex 7 FPGA PCIe Card on Tentalab Usage Guide
+
+:: Hardware Setups ::
+
+Rapberry Pi CM5 and PCIe bridge chip baseboard (repl-by) Tentalab
+Tentalab (has-cmpt) Raspberry Pi CM5
+   "     (has-cmpt) PCIe slots 
+   "     (has-cmpt) JTAG access either with external FT232 based dongle or access by RPi CM5 GPIO bitbang 
+   "     (has-many) Power supplies including 5V USB-C jack 12V jack 12V ATX 12-pin jack 12V ATX 6-pin jack
+   "     (intention) Provide a low-cost versatile low-power reconfigurable accelerator platform
+   "     (has prereq) 12V Power supply
+   "     (has prereq) Ethernet or WiFi network
+   "     (has prereq) No mandatary SD Card or USB slot or Ethernet slot or HDMI output
+   "     (has prereq) Need proper thermal management to avoid overheat
+   "     (behaves) Remotely accessible board and power button
+   "     (behaves) Passes 10 Gbps loopback on the PCIe lanes
+   "     (note) funded by NLnet NGI0 Entrust
+
+Any Xilinx or other FPGA PCIe card (repl-by) Card
+Card     (has prereq) 12V Power supply
+ "       (has prereq) JTAG connector
+ "       (behaves) Work as a PCIe device under the RPi CM5
+ "       (behaves) Run custom FPGA bitstream
+ "       (has-cmpt) DDR3 memory 
+
+:: Our FPGA Card ::
+
+K480T card (name) YPCB-00338-1P1
+    "      (named) FPGA part xc7k480tffg1156-2
+    "      (has-cmpt) FPGA part xc7k480tffg1156-2
+    "      (has prereq) Using licensed earlier Vivado version or free latest version or OpenXC7
+    "      (has-cmpt) Two DDR3 channels MT41K256M8 2 Gb x8 total 4 GB with no DM pins thus no write gating and on HR banks without ODELAYE2
+    "      (has-cmpt) 200 MHz differential oscillator on the DDR3 bank
+    "      (has-cmpt) 50 MHz common oscillator on pin AA28
+    "      (has-cmpt) Standard 2x7 2 mm pitch JTAG connector 
+    "      (has prereq) 100 MHz PCIe REFCLK from the slot on MGTREFCLK0_116
+    "      (propt) PCIe lane 0 is GTX X0Y23 in quads 115 and 116
+    "      (propt) reset pin for PERST is Y26 in pcie_7x constraints
+    "      (propt) unclear information of board reset input AC24 with unused pins pulled up that may depends on board variations
+    "      (propt) banks 14 and 15 are 1V8 but using LVCMOS33 in OpenXC7 also works
+    "      (has prereq) Unlike most PCIe cards it requires 3V3 input on PCIe slot to work
+    "     (has prereq) Need proper thermal management to avoid overheat with default bitstream while custom PCIe plus DDR3 bitstream does not provide a lot of heat
+
+
+:: Bringup Software Requirements ::
+
+Vivado release 2023.2 is used, but any version should suffice. 
+
+OpenXC7  (consists) yosys and nextpnr and prjxray-db and prjxray
+    "    (version) docker image regymm/openxc7:202611 with nextpnr himbaechel 42d06c5 and prjxray-db 0c3504f which is mainly used for Kintex 7 PCIe dev
+    "    (version) native arm64 image regymm/openxc7:202611-arm64 for the CM5 that may easily run out of memory on 4 GB CM5
+    "    (version) openxc7 toolchain-nix flake with its own Makefile requirements
+    "    (has prereq) chipdb generation of Kintex 7 480t may need 16 GB memory
+    "    (behaves) Uses 2 to 3 hours to compile the ZTAChip design
+    "    (behaves) Can try specify seed to try luck with routing timing usage
+    "    (behaves) A 12 hour compilation can also give a working bitstream 
+
+pcie_7x (def) free software PCIe endpoint for Xilinx 7 Series FPGAs under CERN OHL license
+    "   (source) GitHub regymm/pcie_7x
+    "   (use-for) endpoint on the Kintex 7 cards
+UberDDR3 (use-for) open DDR3 controller with AXI4 interface
+ZTAChip (use-for) accelerator SoC with a VexRiscv CPU with many official demos
+openFPGALoader (use-for) programming cards over CM5 GPIO by bitbang
+OpenOCD RISC-V fork (use-for) debugging and ELF loading for the ZTAChip SoC over JTAG
+Vivado IBERT (use-for) loopback and card-to-card QSFP link tests 
+    "        (note) Must reset receiver on link establishment or bitstream programming or BER will not shown correctly
+
+:: PCIe Bringup Guide ::
+
+Board power on, check card running [4 side LEDs on], make sure 1. RPi 2. Bridge chip 3. Power mozdules and big inductors 4. FPGA Cards not overheat. 
+
+Program bitstream, using both GPIO bitbang and JTAG Dongle is not OK!! 
+
+PCIe bringup: 
+setpci -s 02:02.0 "CAP_EXP+30.w=0001:001f" # Slot to Gen1, if necessary
+setpci -s 02:02.0 "CAP_EXP+10.w=0010:0010" 
+setpci -s 02:02.0 "CAP_EXP+10.w=0000:0010" # Remove Enter Compliance bit, often required
+echo 1 > /sys/bus/pci/rescan
+lspci
+
+Good lspci showup but BAR not shown even after reboot, wrong FFFF BAR content, or MSI not working are possible errors with marginal timing 
+
+E.g. UART kernel driver test:
+cd pcie_7x/pcie_7x_uart && make && sudo insmod pcie_7x_uart.ko
+picocom -b 115200 /dev/ttyS1
+
+:: ZTAChip Testing ::
