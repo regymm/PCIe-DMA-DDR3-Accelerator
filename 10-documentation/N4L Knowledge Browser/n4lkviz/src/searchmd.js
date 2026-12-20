@@ -1,7 +1,7 @@
 import { generateEmbedding } from './embedding.js';
 
 // Split Markdown into overlapping chunks.
-function chunkMarkdown(markdown, chunkSize = 150, overlap = 50) {
+function chunkMarkdown(markdown, chunkSize = 700, overlap = 100) {
     const chunks = [];
     const text = markdown.trim();
     const step = chunkSize - overlap;
