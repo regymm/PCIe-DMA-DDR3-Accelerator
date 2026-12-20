@@ -236,11 +236,13 @@ export default function Graph(props) {
         }
     });
 
+    const [pageLayouts, setPageLayouts] = useState({});//saving nodes positions on nav
+    const currentPageLayout = pageLayouts[index] || {};
     const nodes = Array.from(nodesMap.values()).map((node, index) => ({
     ...node,
     // sourcePosition: Position.Bottom, // Outgoing arrows exit from the right
     // targetPosition: Position.Left,  // Incoming arrows enter from the left
-    position: {
+    position: currentPageLayout[node.id] ?? {
         x: (index % 5) * 250,
         y: Math.floor(index / 5) * 150,
     },
@@ -284,7 +286,17 @@ export default function Graph(props) {
         (changes) => setActEdges((edgesSnapshot) => applyEdgeChanges(changes, edgesSnapshot)),
         [],
         );
+        const onNodeDragStop = useCallback((_, node) => {
+        setPageLayouts((previousLayouts) => ({
+            ...previousLayouts,
+            [index]: {
+            ...(previousLayouts[index] || {}),
+            [node.id]: node.position,
+            },
+        }));
+        }, [index]);
         const [reactFlowInstance, setReactFlowInstance] = useState(null);
+        
 
         useEffect(() => {
             setActNodes(nodes);
@@ -370,6 +382,7 @@ export default function Graph(props) {
                         nodesConnectable={false}
                         onNodesChange={onNodesChange}
                         onEdgesChange={onEdgesChange}
+                        onNodeDragStop={onNodeDragStop}
                         onInit={setReactFlowInstance}
                         minZoom={0.1}
                         deleteKeyCode={null}
