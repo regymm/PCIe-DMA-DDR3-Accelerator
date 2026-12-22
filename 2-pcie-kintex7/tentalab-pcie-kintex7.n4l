@@ -143,5 +143,11 @@ program1_run&period;sh (repr) opening GDB debugger terminal for uploading the co
 
 program1&period;txt (repr) loading and running the program GDB commands.
 
+For running the demo on the board, one should open two terminals where in the first one the openocd_launch.sh should be run while for the second terminal the program1_run.sh should be run. It should be noted that for the openocd terminal, the user should be guranteed sudo access. Additionally, in the second terminal after running the program1_run.sh, one should copy the program1_run.txt content to the second terminal in order to execute the demonstration.
+
+Running the demo on the board (has prereq) opening a terminal and running openocd_launch&period;sh.
+            "                 (has prereq) opening a terminal and running program1_run&period;sh.
+            "                 (has prereq) executing commands present in program1_run&period;txt in the second terminal.
+            "                 (has prereq) the user should have sudo access.
 
 
