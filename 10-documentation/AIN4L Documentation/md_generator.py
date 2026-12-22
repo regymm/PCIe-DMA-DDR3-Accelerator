@@ -18,12 +18,14 @@
     # with this program; if not, write to the Free Software Foundation, Inc.,
     # 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
 # ============================================================
-
+import os
 import re
 import sys
 import subprocess
 import tqdm
 from llama_cpp import Llama
+
+
 
 chapter_name = sys.argv[1]
 i=1
@@ -32,7 +34,8 @@ ret_chap = []
 chapter_title = ""
 chapter_title_old = ""
 file_opened = False #for preventing overwriting for multi chapter files
-subprocess.run(["mkdir", "-p", "./../generated_md"])
+if not os.path.exists("./../generated_md"):
+    subprocess.run(["mkdir", "-p", "./../generated_md"])
 
 
 
@@ -74,7 +77,7 @@ while (len(sep_lines)>10):# checking there is still retrieved output from the DB
                     if re.match(r'^\[line \d+\]:', line):
                         note = re.sub(r'^\[line \d+\]:\s*', '', line)
                         note = re.sub(r'\((.*?)\)', r'\1', note)
-                        md_file.write(note + "\n")
+                        md_file.write(note + "\n\n")
 if file_opened:
     md_file.close()
 
