@@ -33,6 +33,7 @@ sep_lines = [None] * 11
 ret_chap = []
 chapter_title = ""
 chapter_title_old = ""
+sec_title_old = ""
 file_opened = False #for preventing overwriting for multi chapter files
 if not os.path.exists("./../generated_md"):
     subprocess.run(["mkdir", "-p", "./../generated_md"])
@@ -72,7 +73,9 @@ while (len(sep_lines)>10):# checking there is still retrieved output from the DB
                     sec_title = re.match(r'^Context:\s*(.*)', line)
                     if sec_title:
                         sec_title = sec_title.group(1).strip()
-                        md_file.write('## ' + sec_title + '\n\n')
+                        if(sec_title != sec_title_old):
+                            md_file.write('## ' + sec_title + '\n\n')
+                            sec_title_old = sec_title
                     # getting raw notes with their human readable meaning
                     if re.match(r'^\[line \d+\]:', line):
                         note = re.sub(r'^\[line \d+\]:\s*', '', line)
