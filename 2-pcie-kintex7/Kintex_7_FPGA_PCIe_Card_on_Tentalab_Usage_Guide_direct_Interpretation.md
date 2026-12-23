@@ -139,8 +139,6 @@ picocom -b 115200 /dev/ttyS1
 
 This section discusses the testing procedures of Tentalab through the deployment of the ZTAChip accelerator along with the PCIe component.
 
-## ZTAChip Testing
-
 Intially,one should know that the ZTAChip is not a standalone project. It is an accelerating chip for AI and DSP applications that are run counting on the RISC-V ISA-based orchestration. However, it is more generic than typical accelerators counting on the DSA it has allowing for hosting different applications on it.
 
 One can then conclude that the ZTAChip is a hardware design with capability of doing AI and and DSP related processing faster than the standalone RISC-V. This is what we call acceleration.
